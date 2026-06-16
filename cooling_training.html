@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cooling System Troubleshooting Training</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --teal-deep:    #0D3D38;
+    --teal-mid:     #145F56;
+    --teal-accent:  #1DB89D;
+    --frost:        #E8F5F3;
+    --ice:          #F4FBFA;
+    --amber:        #F59E0B;
+    --red:          #EF4444;
+    --green:        #10B981;
+    --slate:        #475569;
+    --text:         #1E293B;
+    --muted:        #64748B;
+    --white:        #FFFFFF;
+    --radius:       12px;
+    --shadow:       0 4px 24px rgba(13,61,56,0.12);
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--ice);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--teal-deep);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  }
+
+  .logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--teal-accent);
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo svg { width: 22px; height: 22px; }
+
+  /* ── PROGRESS ── */
+  .progress-wrap {
+    background: rgba(13,61,56,0.08);
+    height: 4px;
+  }
+
+  .progress-bar {
+    height: 4px;
+    background: linear-gradient(90deg, var(--teal-accent), #2dd4bf);
+    width: 0%;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ── MAIN LAYOUT ── */
+  main {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 20px 60px;
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    max-width: 760px;
+    width: 100%;
+    overflow: hidden;
+    animation: fadeUp 0.35s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(14px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  /* ── SCENARIO BADGE ── */
+  .scenario-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--frost);
+    color: var(--teal-mid);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+
+  /* ── CARD BODY ── */
+  .card-body {
+    padding: 36px 40px 32px;
+  }
+
+  .step-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--teal-deep);
+    line-height: 1.25;
+    margin-bottom: 10px;
+  }
+
+  .caller-block {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--frost);
+    border-left: 3px solid var(--teal-accent);
+    border-radius: 0 8px 8px 0;
+    padding: 14px 16px;
+    margin: 18px 0;
+  }
+
+  .caller-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--teal-mid);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: white;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+
+  .caller-name {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--teal-mid);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 3px;
+  }
+
+  .caller-text {
+    font-size: 1rem;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .context-text {
+    color: var(--slate);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  /* ── IMAGE ── */
+  .training-image {
+    width: 100%;
+    border-radius: 8px;
+    margin: 20px 0;
+    border: 1px solid var(--frost);
+    display: block;
+    max-height: 280px;
+    object-fit: cover;
+  }
+
+  .image-caption {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: -12px;
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+
+  /* ── QUESTION ── */
+  .question-label {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .question-text {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 20px;
+    line-height: 1.4;
+  }
+
+  /* ── OPTIONS ── */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--ice);
+    border: 2px solid transparent;
+    border-radius: 10px;
+    padding: 14px 18px;
+    cursor: pointer;
+    text-align: left;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+    color: var(--text);
+    transition: border-color 0.18s, background 0.18s, transform 0.15s;
+    width: 100%;
+  }
+
+  .option-btn:hover {
+    border-color: var(--teal-accent);
+    background: var(--frost);
+    transform: translateX(3px);
+  }
+
+  .option-letter {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--teal-deep);
+    color: white;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.18s;
+  }
+
+  .option-btn:hover .option-letter {
+    background: var(--teal-accent);
+  }
+
+  /* ── FEEDBACK ── */
+  .feedback-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 18px;
+    border-radius: 10px;
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
+
+  .feedback-banner.correct {
+    background: #ECFDF5;
+    border: 1.5px solid #6EE7B7;
+    color: #065F46;
+  }
+
+  .feedback-banner.wrong {
+    background: #FEF2F2;
+    border: 1.5px solid #FECACA;
+    color: #991B1B;
+  }
+
+  .feedback-icon {
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+
+  /* ── CONTINUE BUTTON ── */
+  .continue-btn {
+    background: var(--teal-mid);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 13px 28px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.18s, transform 0.15s;
+    margin-top: 10px;
+  }
+
+  .continue-btn:hover {
+    background: var(--teal-accent);
+    color: var(--teal-deep);
+    transform: translateY(-1px);
+  }
+
+  /* ── BACK BUTTON ── */
+  .nav-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 40px;
+    border-top: 1px solid var(--frost);
+    background: var(--ice);
+  }
+
+  .back-btn {
+    background: none;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.88rem;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.18s, border-color 0.18s;
+  }
+
+  .back-btn:hover {
+    color: var(--teal-mid);
+    border-color: var(--teal-mid);
+  }
+
+  /* ── HOME SCREEN ── */
+  .home-screen {
+    padding: 52px 40px 44px;
+  }
+
+  .home-badge {
+    display: inline-block;
+    background: var(--frost);
+    color: var(--teal-mid);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+
+  .home-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--teal-deep);
+    margin-bottom: 14px;
+    line-height: 1.2;
+  }
+
+  .home-desc {
+    color: var(--slate);
+    font-size: 1rem;
+    line-height: 1.7;
+    margin-bottom: 28px;
+    max-width: 540px;
+  }
+
+  .scenario-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 36px;
+  }
+
+  .scenario-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 22px;
+    background: var(--frost);
+    border: 2px solid transparent;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .scenario-card:hover {
+    border-color: var(--teal-accent);
+    background: white;
+    transform: translateX(4px);
+    box-shadow: var(--shadow);
+  }
+
+  .scenario-num {
+    width: 48px;
+    height: 48px;
+    background: var(--teal-mid);
+    color: white;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .scenario-desc {
+    flex: 1;
+  }
+
+  .scenario-desc strong {
+    display: block;
+    font-size: 1.05rem;
+    color: var(--text);
+    margin-bottom: 4px;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  .scenario-desc span {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .scenario-arrow {
+    font-size: 1.3rem;
+    color: var(--teal-mid);
+    transition: transform 0.2s;
+  }
+
+  .scenario-card:hover .scenario-arrow {
+    transform: translateX(4px);
+  }
+
+  /* ── COMPLETE SCREEN ── */
+  .complete-screen {
+    padding: 60px 40px;
+    text-align: center;
+  }
+
+  .trophy {
+    font-size: 4rem;
+    margin-bottom: 16px;
+  }
+
+  .complete-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--teal-deep);
+    margin-bottom: 10px;
+  }
+
+  .complete-sub {
+    color: var(--muted);
+    margin-bottom: 32px;
+    font-size: 1rem;
+  }
+
+  .restart-btn {
+    background: var(--teal-mid);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 14px 32px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background 0.18s;
+  }
+
+  .restart-btn:hover { background: var(--teal-accent); color: var(--teal-deep); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2"/>
+      <path d="M12 8v4l2 2"/>
+    </svg>
+    HVAC Training
+  </div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<main>
+  <div class="card" id="mainCard">
+    <div id="content"></div>
+  </div>
+</main>
+
+<script>
+const IMG = {
+  wiring:   "images/wiring.png",
+  compressor: "images/compressor.png",
+  outdoor:  "images/outdoor_unit.png",
+  testmode: "images/test_mode.png"
+};
+
+let currentScenario = null;
+let stepIndex = 0;
+let history = [];
+let answered = false;
+
+const scenarios = {
+  scenario1: [
+    {
+      type: "question",
+      scenario: "Scenario 1",
+      title: "No air is coming out",
+      caller: "The AC appears to be running but I'm not getting any airflow from my vents at all.",
+      context: "System wiring has been verified and is configured correctly. The thermostat is calling for cooling and the unit powers on — but there's zero airflow.",
+      image: "wiring",
+      imageCaption: "Verified wiring diagram — connections confirmed correct",
+      question: "What's your next diagnostic step?",
+      options: [
+        { text: "Check whether the outdoor unit is running", correct: true },
+        { text: "Replace the thermostat immediately", correct: false }
+      ],
+      feedback: {
+        correct: "Good call. Before replacing any components, you need to confirm what's actually running. Checking the outdoor unit tells you whether the compressor and fan motor are engaged.",
+        wrong: "Replacing the thermostat without diagnosis wastes time and cost. First confirm what's actually running by checking the outdoor unit."
+      }
+    },
+    {
+      type: "question",
+      scenario: "Scenario 1",
+      title: "Outdoor unit is running",
+      caller: null,
+      context: "You've confirmed the outdoor unit is running — the compressor is engaged. But still no airflow at the vents. The issue is likely in the air handler side.",
+      image: "compressor",
+      imageCaption: "Outdoor compressor — confirmed running",
+      question: "Compressor is running. What do you test next?",
+      options: [
+        { text: "Perform a dry contact test on Rc + G terminals", correct: true },
+        { text: "Call in an HVAC technician", correct: false }
+      ],
+      feedback: {
+        correct: "Exactly right. A dry contact test (shorting Rc to G) bypasses the thermostat signal entirely — if the fan turns on, the thermostat is the culprit, not the air handler.",
+        wrong: "Not yet — you have enough to diagnose this yourself. A dry contact test on Rc + G will isolate whether the problem is in the thermostat or the air handler."
+      }
+    },
+    {
+      type: "question",
+      scenario: "Scenario 1",
+      title: "Dry contact test: Rc + G",
+      caller: null,
+      context: "You short Rc to G at the air handler. The fan turns ON immediately. This is a key diagnostic result.",
+      image: "testmode",
+      imageCaption: "Test mode active — fan responded to Rc + G contact",
+      question: "Fan responds to the dry contact test. What does this tell you?",
+      options: [
+        { text: "The thermostat has a control issue", correct: true },
+        { text: "The fan motor is broken", correct: false }
+      ],
+      feedback: {
+        correct: "Correct. If the fan works when you bypass the thermostat signal, the air handler is fine. The thermostat is failing to send the G (fan) signal — that's your problem.",
+        wrong: "The fan just turned on when you gave it a direct signal — so it's working fine. The issue is upstream: the thermostat isn't sending the G signal correctly."
+      }
+    },
+    {
+      type: "complete",
+      scenario: "Scenario 1",
+      title: "Scenario 1 Complete",
+      message: "You've successfully diagnosed the issue: G terminal failure / thermostat signal fault. The thermostat needs replacement or repair."
+    }
+  ],
+
+  scenario2: [
+    {
+      type: "question",
+      scenario: "Scenario 2",
+      title: "Air is coming out, but not cold",
+      caller: "I'm getting good airflow from all my vents, but the air is just room temperature — the system isn't cooling at all.",
+      context: "Unlike Scenario 1, airflow is present and normal. The indoor fan is working. But the system is producing no cooling effect.",
+      image: "outdoor",
+      imageCaption: "Outdoor unit — initial inspection",
+      question: "Airflow is present. What does that tell you about the system?",
+      options: [
+        { text: "The indoor fan motor is working correctly", correct: true },
+        { text: "The entire system is off", correct: false }
+      ],
+      feedback: {
+        correct: "Right. Airflow means the G (fan) signal is being received and the air handler is running. The problem is specifically with the cooling side — the compressor or Y1 signal.",
+        wrong: "If the system were off, there'd be no airflow. The fan is clearly running. The issue is isolated to the cooling circuit — compressor or Y1 signal."
+      }
+    },
+    {
+      type: "question",
+      scenario: "Scenario 2",
+      title: "Check the outdoor unit",
+      caller: null,
+      context: "You go outside and find the outdoor unit is completely silent. No compressor hum, no fan spinning. The unit appears to receive power but is not running.",
+      image: "testmode",
+      imageCaption: "Test mode — preparing Rc + Y1 dry contact test",
+      question: "Outdoor compressor is NOT running. What's your next move?",
+      options: [
+        { text: "Perform a dry contact test on Rc + Y1", correct: true },
+        { text: "Replace the thermostat", correct: false }
+      ],
+      feedback: {
+        correct: "Correct. Testing Rc + Y1 directly bypasses the thermostat's cooling call. If the compressor still doesn't start, the problem is in the outdoor unit — not the thermostat.",
+        wrong: "Don't replace parts without completing diagnosis. Test Rc + Y1 first to determine whether the thermostat is sending the cooling signal or if the outdoor unit itself is faulty."
+      }
+    },
+    {
+      type: "question",
+      scenario: "Scenario 2",
+      title: "Final diagnosis",
+      caller: null,
+      context: "You perform the Rc + Y1 dry contact test. Still nothing — the compressor does not respond even with a direct signal applied. The thermostat is verified to be sending signals correctly.",
+      image: "compressor",
+      imageCaption: "Compressor — unresponsive to direct Y1 signal",
+      question: "Compressor doesn't respond to direct contact. What's the final diagnosis?",
+      options: [
+        { text: "The fault is in the HVAC outdoor unit (compressor/contactor)", correct: true },
+        { text: "The fault is in the thermostat", correct: false }
+      ],
+      feedback: {
+        correct: "Exactly. When the compressor doesn't respond even to a direct Y1 signal, the thermostat is cleared. The fault lies in the outdoor unit — compressor, contactor, capacitor, or refrigerant issue. This needs an HVAC technician.",
+        wrong: "The thermostat has been ruled out — it's sending the correct signal. When the unit still doesn't respond to a direct contact test, the fault is in the outdoor unit itself."
+      }
+    },
+    {
+      type: "complete",
+      scenario: "Scenario 2",
+      title: "Scenario 2 Complete",
+      message: "You've successfully diagnosed the issue: HVAC outdoor unit failure. The problem requires professional HVAC service."
+    }
+  ]
+};
+
+function showHome() {
+  currentScenario = null;
+  stepIndex = 0;
+  history = [];
+
+  const html = `
+  <div class="home-screen">
+    <div class="home-badge">Interactive Training</div>
+    <h1 class="home-title">Cooling System<br>Troubleshooting</h1>
+    <p class="home-desc">Select a diagnostic scenario to work through. Each scenario presents a unique cooling problem with branching decision paths.</p>
+    <div class="scenario-list">
+      <div class="scenario-card" onclick="startScenario('scenario1')">
+        <div class="scenario-num">1</div>
+        <div class="scenario-desc">
+          <strong>No Airflow</strong>
+          <span>AC is running but no air comes out of vents</span>
+        </div>
+        <div class="scenario-arrow">→</div>
+      </div>
+      <div class="scenario-card" onclick="startScenario('scenario2')">
+        <div class="scenario-num">2</div>
+        <div class="scenario-desc">
+          <strong>Airflow but No Cooling</strong>
+          <span>Fan works but system isn't producing cold air</span>
+        </div>
+        <div class="scenario-arrow">→</div>
+      </div>
+    </div>
+  </div>
+  `;
+
+  document.getElementById("content").innerHTML = html;
+  document.getElementById("progressBar").style.width = "0%";
+}
+
+function startScenario(scenarioId) {
+  currentScenario = scenarioId;
+  stepIndex = 0;
+  history = [];
+  render();
+}
+
+function render() {
+  if (!currentScenario) {
+    showHome();
+    return;
+  }
+
+  const steps = scenarios[currentScenario];
+  const step = steps[stepIndex];
+  answered = false;
+
+  const card = document.getElementById("mainCard");
+  card.style.animation = "none";
+  card.offsetHeight;
+  card.style.animation = "fadeUp 0.35s ease";
+
+  let html = "";
+
+  if (step.type === "complete") {
+    html = `
+    <div class="complete-screen">
+      <div class="trophy">✅</div>
+      <h2 class="complete-title">${step.title}</h2>
+      <p class="complete-sub">${step.message}</p>
+      <br><br>
+      <button class="restart-btn" onclick="showHome()">← Back to Scenarios</button>
+    </div>
+    `;
+    document.getElementById("content").innerHTML = html;
+    document.getElementById("progressBar").style.width = "100%";
+    return;
+  }
+
+  if (step.type === "question") {
+    const letters = ["A", "B", "C", "D"];
+    const optionsHtml = step.options.map((opt, i) => `
+      <button class="option-btn" onclick="answer(${i})" id="opt${i}">
+        <span class="option-letter">${letters[i]}</span>
+        ${opt.text}
+      </button>
+    `).join("");
+
+    const imageHtml = step.image ? `
+      <img class="training-image" src="${IMG[step.image]}" alt="${step.image}">
+      <p class="image-caption">${step.imageCaption}</p>
+    ` : "";
+
+    const callerHtml = step.caller ? `
+      <div class="caller-block">
+        <div class="caller-avatar">SO</div>
+        <div>
+          <div class="caller-name">Smart Owner</div>
+          <div class="caller-text">${step.caller}</div>
+        </div>
+      </div>
+    ` : "";
+
+    html = `
+    <div class="card-body">
+      <div class="scenario-tag">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l2 2"/></svg>
+        ${step.scenario}
+      </div>
+      <h2 class="step-title">${step.title}</h2>
+      ${callerHtml}
+      <p class="context-text">${step.context}</p>
+      ${imageHtml}
+      <div class="question-label">Your move</div>
+      <p class="question-text">${step.question}</p>
+      <div class="options" id="optionsList">
+        ${optionsHtml}
+      </div>
+      <div id="feedbackArea"></div>
+    </div>
+    <div class="nav-bar">
+      <button class="back-btn" onclick="goBack()">
+        ← Back
+      </button>
+    </div>
+    `;
+  }
+
+  document.getElementById("content").innerHTML = html;
+  updateProgress();
+}
+
+function answer(idx) {
+  if (answered) return;
+  answered = true;
+  history.push(stepIndex);
+
+  const steps = scenarios[currentScenario];
+  const step = steps[stepIndex];
+  const chosen = step.options[idx];
+
+  // Disable all buttons
+  step.options.forEach((_, i) => {
+    const btn = document.getElementById("opt" + i);
+    if (btn) btn.style.opacity = "0.5";
+  });
+  const btn = document.getElementById("opt" + idx);
+  if (btn) {
+    btn.style.opacity = "1";
+    btn.style.borderColor = chosen.correct ? "var(--green)" : "var(--red)";
+    btn.style.background = chosen.correct ? "#ECFDF5" : "#FEF2F2";
+  }
+
+  const feedbackArea = document.getElementById("feedbackArea");
+  if (chosen.correct) {
+    feedbackArea.innerHTML = `
+      <div class="feedback-banner correct" style="margin-top:20px">
+        <span class="feedback-icon">✅</span>
+        <div><strong>Correct!</strong> ${step.feedback.correct}</div>
+      </div>
+      <button class="continue-btn" onclick="next()">
+        Continue →
+      </button>
+    `;
+  } else {
+    feedbackArea.innerHTML = `
+      <div class="feedback-banner wrong" style="margin-top:20px">
+        <span class="feedback-icon">❌</span>
+        <div><strong>Not quite.</strong> ${step.feedback.wrong}</div>
+      </div>
+      <button class="continue-btn" onclick="next()">
+        Try next step →
+      </button>
+    `;
+  }
+
+  updateProgress();
+}
+
+function next() {
+  stepIndex++;
+  render();
+}
+
+function goBack() {
+  if (history.length > 0) {
+    stepIndex = history.pop();
+    render();
+  } else {
+    showHome();
+  }
+}
+
+function updateProgress() {
+  if (!currentScenario) {
+    document.getElementById("progressBar").style.width = "0%";
+    return;
+  }
+  const steps = scenarios[currentScenario];
+  const total = steps.length;
+  const pct = Math.min((stepIndex / total) * 100, 100);
+  document.getElementById("progressBar").style.width = pct + "%";
+}
+
+showHome();
+</script>
+</body>
+</html>
